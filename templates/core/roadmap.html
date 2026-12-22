@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.roadmap-page {
+    padding: 25px;
+}
+
+.roadmap-intro {
+    background: #202b47;
+    color: white;
+    padding: 30px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.roadmap-intro h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+}
+
+.roadmap-intro p {
+    color: #e1e5f0;
+    margin: 6px 0;
+}
+
+.roadmap-card {
+    background: white;
+    border: 1px solid #e8ebf1;
+    border-radius: 14px;
+    padding: 25px;
+}
+
+.roadmap-card h2 {
+    color: #202b47;
+    margin-bottom: 25px;
+}
+
+.roadmap-timeline {
+    position: relative;
+    margin-left: 12px;
+}
+
+.roadmap-step {
+    display: flex;
+    gap: 18px;
+    position: relative;
+    padding-bottom: 25px;
+}
+
+.roadmap-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 38px;
+    height: calc(100% - 38px);
+    width: 2px;
+    background: #dedaf8;
+}
+
+.step-number {
+    min-width: 36px;
+    height: 36px;
+    background: #6757d9;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    z-index: 1;
+}
+
+.step-content {
+    padding-top: 7px;
+    color: #202b47;
+    font-weight: 600;
+}
+
+.step-link {
+    color: #202b47;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.step-link:hover {
+    color: #6757d9;
+    text-decoration: underline;
+}
+
+.step-hint {
+    display: block;
+    font-size: 12px;
+    color: #778196;
+    font-weight: 400;
+    margin-top: 5px;
+}
+
+.no-roadmap {
+    padding: 25px;
+    background: #f7f8fb;
+    border-radius: 10px;
+    color: #778196;
+}
+</style>
+
+<div class="roadmap-page">
+
+    {% if career %}
+
+    <section class="roadmap-intro">
+        <h1>{{ career.title }} Roadmap</h1>
+        <p>{{ career.description }}</p>
+        <p>Follow the topics step by step from Beginner to Advanced level.</p>
+    </section>
+
+    <section class="roadmap-card">
+
+        <h2>Learning Roadmap</h2>
+
+        {% if steps %}
+
+        <div class="roadmap-timeline">
+
+            {% for step in steps %}
+
+            <div class="roadmap-step">
+
+                <div class="step-number">
+                    {{ forloop.counter }}
+                </div>
+
+                <div class="step-content">
+
+                    <a class="step-link"
+                       href="{% url 'topic_detail' career_slug=career_slug step_index=forloop.counter0 %}">
+
+                        {{ step }}
+
+                        <span class="step-hint">
+                            Click to learn this topic →
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="no-roadmap">
+            No learning topics are available for this career yet.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    {% else %}
+
+    <div class="no-roadmap">
+        <h2>No Career Selected</h2>
+        <p>Please select a career from Career Discovery to view its roadmap.</p>
+        <a href="{% url 'careers' %}">Go to Career Discovery</a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CareerCompass AI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">C</span><span>career<span class="brand-light">compass</span><small>AI CAREER INTELLIGENCE</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><span>◫</span> Overview</a>
+      <a class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'profile' %}"><span>♙</span> My profile</a>
+      <a class="{% if request.resolver_match.url_name == 'resume' %}active{% endif %}" href="{% url 'resume' %}"><span>▤</span> Resume analyzer</a>
+      <a class="{% if request.resolver_match.url_name == 'careers' %}active{% endif %}" href="{% url 'careers' %}"><span>⌁</span> Career discovery</a>
+      <a class="{% if request.resolver_match.url_name == 'roadmap' %}active{% endif %}" href="{% url 'roadmap' %}"><span>◎</span> Learning roadmap</a>
+      <a class="{% if request.resolver_match.url_name == 'jobs' %}active{% endif %}" href="{% url 'jobs' %}"><span>▣</span> Job matches</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="help-card"><div class="help-icon">✦</div><strong>Your next step starts here.</strong><p>Build skills with a clear direction.</p><a href="{% url 'roadmap' %}">View your roadmap →</a></div><div class="user-mini"><div class="avatar">{{ profile.name|default:"S"|slice:":1"|upper }}</div><div><strong>{{ profile.name }}</strong><small>{{ profile.year }}</small></div></div></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> {% block breadcrumb %}Overview{% endblock %}</div><div class="top-actions"><span class="status-dot"></span><span class="top-status">Prototype workspace</span><div class="top-avatar">{{ profile.name|default:"S"|slice:":1"|upper }}</div></div></header>
+    <section class="content">
+      {% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+      {% block content %}{% endblock %}
+      <footer>CareerCompass AI <span>·</span> Student career discovery platform <span class="footer-right">Academic project prototype</span></footer>
+    </section>
+  </main>
+</div>
+</body></html>

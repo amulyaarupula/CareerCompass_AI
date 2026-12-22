@@ -1,0 +1,295 @@
+
+{% extends "base.html" %}
+{% block title %}Career discovery · CareerCompass AI{% endblock %}
+{% block breadcrumb %}Career discovery{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">EXPLORE YOUR OPTIONS</div>
+        <h1>Career discovery</h1>
+        <p class="subheading">Understand where your current skills may connect to different career paths.</p>
+    </div>
+</div>
+
+<div class="notice">
+    <span>✦</span>
+    <p>These are exploratory suggestions based on skill overlap and your stated interests. They should support your research, not decide your career for you.</p>
+</div>
+
+<div class="recommendation-list">
+
+{% for item in careers %}
+
+<article class="recommendation-card">
+
+    <div class="rec-main">
+
+        <div class="rec-heading">
+            <span class="career-symbol">{{ forloop.counter|stringformat:"02d" }}</span>
+
+            <div>
+                <span class="eyebrow">{{ item.category }}</span>
+                <h2>{{ item.title }}</h2>
+            </div>
+        </div>
+
+        <p>{{ item.description }}</p>
+
+        <div class="skill-columns">
+
+            <div>
+                <b>Skills found in your profile</b>
+                <div class="tag-row">
+                    {% for s in item.matched %}
+                    <span class="tag success-tag">{{ s }}</span>
+                    {% empty %}
+                    <span class="muted-text">No direct matches yet</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div>
+                <b>Skills to explore</b>
+                <div class="tag-row">
+                    {% for s in item.missing|slice:":5" %}
+                    <span class="tag">{{ s }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="score-side">
+
+        <button
+            type="button"
+            class="score-ring score-ring-button"
+            style="--score:{{ item.score }}%"
+            aria-expanded="false"
+            aria-controls="career-details-{{ forloop.counter }}"
+            onclick="toggleCareerDetails(this)"
+            title="Click to view complete career details"
+        >
+            <span>
+                {{ item.score }}<small>%</small>
+            </span>
+        </button>
+
+        <small>Skill overlap</small>
+        <small class="click-hint">Click to view details ↓</small>
+
+        <!-- ADDED: OPEN SELECTED CAREER ROADMAP -->
+        <a
+            class="roadmap-link"
+            href="{% url 'roadmap' %}?career={{ item.title|urlencode }}"
+        >
+            TO EXPLORE →
+        </a>
+
+    </div>
+
+    <div
+        class="career-details"
+        id="career-details-{{ forloop.counter }}"
+        hidden
+    >
+
+        <div class="details-heading">
+            <div class="eyebrow">CAREER DETAILS</div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.description }}</p>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail-box">
+                <h4>Career category</h4>
+                <p>{{ item.category }}</p>
+            </div>
+
+            <div class="detail-box">
+                <h4>Your skill overlap</h4>
+                <p>{{ item.score }}%</p>
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+            <h4>Skills you already have</h4>
+            <div class="tag-row">
+                {% for s in item.matched %}
+                <span class="tag success-tag">{{ s }}</span>
+                {% empty %}
+                <span class="muted-text">No matching skills found.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h4>Skills you need to explore</h4>
+            <div class="tag-row">
+                {% for s in item.missing %}
+                <span class="tag">{{ s }}</span>
+                {% empty %}
+                <span class="muted-text">No additional skills listed.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <p class="details-note">
+            These details are based on your current profile and the career skill requirements configured in CareerCompass AI.
+        </p>
+
+    </div>
+
+</article>
+
+{% empty %}
+
+<p class="muted-text">No career recommendations available yet. Please update your profile skills and interests.</p>
+
+{% endfor %}
+
+</div>
+
+<style>
+.score-ring-button {
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    transition: transform 0.2s ease;
+}
+
+.score-ring-button:hover {
+    transform: scale(1.07);
+}
+
+.score-ring-button:focus-visible {
+    outline: 3px solid #8065e8;
+    outline-offset: 5px;
+}
+
+.click-hint {
+    margin-top: 7px;
+    opacity: 0.7;
+}
+
+/* ADDED: TO EXPLORE BUTTON STYLE */
+.roadmap-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 14px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    background: #7357d9;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.roadmap-link:hover {
+    background: #5f43c5;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.roadmap-link:focus-visible {
+    outline: 3px solid #b9a9ff;
+    outline-offset: 3px;
+}
+
+.career-details {
+    flex-basis: 100%;
+    width: 100%;
+    border-top: 1px solid #ece9f5;
+    margin-top: 20px;
+    padding-top: 22px;
+}
+
+.career-details[hidden] {
+    display: none;
+}
+
+.details-heading h3 {
+    margin: 6px 0;
+}
+
+.details-heading p {
+    margin-bottom: 18px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.detail-box {
+    background: #f7f5ff;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+.detail-box h4,
+.detail-section h4 {
+    margin: 0 0 10px;
+}
+
+.detail-box p {
+    margin: 0;
+}
+
+.detail-section {
+    margin-bottom: 20px;
+}
+
+.details-note {
+    font-size: 12px;
+    color: #777;
+    border-top: 1px solid #ece9f5;
+    padding-top: 12px;
+}
+
+@media (max-width: 600px) {
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+function toggleCareerDetails(button) {
+
+    const detailsId = button.getAttribute('aria-controls');
+    const details = document.getElementById(detailsId);
+
+    if (!details) return;
+
+    const isExpanded = button.getAttribute('aria-expanded') === 'true';
+
+    details.hidden = isExpanded;
+    button.setAttribute('aria-expanded', String(!isExpanded));
+
+    const hint = button.parentElement.querySelector('.click-hint');
+
+    if (hint) {
+        hint.textContent = isExpanded
+            ? 'Click to view details ↓'
+            : 'Click to close details ↑';
+    }
+}
+</script>
+
+{% endblock %}

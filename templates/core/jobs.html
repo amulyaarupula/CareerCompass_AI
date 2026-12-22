@@ -1,0 +1,155 @@
+
+{% extends "base.html" %}
+
+{% block title %}Job matches · CareerCompass AI{% endblock %}
+{% block breadcrumb %}Job matches{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">CONNECT SKILLS TO OPPORTUNITIES</div>
+        <h1>Job match explorer</h1>
+        <p class="subheading">
+            Explore job opportunities ranked according to your skills.
+        </p>
+    </div>
+</div>
+
+<!-- Job source status -->
+
+{% if job_source == "live" %}
+    <div class="notice">
+        <span>●</span>
+        <p>
+            <strong>Live Job Results</strong> –
+            Showing opportunities received from the job search API.
+        </p>
+    </div>
+
+{% elif job_source == "cached" %}
+    <div class="notice warning">
+        <span>ⓘ</span>
+        <p>
+            <strong>Previously Saved Results</strong> –
+            Showing your last successfully fetched live job results.
+        </p>
+    </div>
+
+{% elif job_source == "demo" %}
+    <div class="notice warning">
+        <span>ⓘ</span>
+        <p>
+            <strong>Demo Opportunities</strong> –
+            Live jobs are temporarily unavailable.
+            These are sample listings for demonstration, not real vacancies.
+        </p>
+    </div>
+{% endif %}
+
+{% if job_error and job_source != "cached" and job_source != "demo" %}
+    <div class="notice warning">
+        <span>ⓘ</span>
+        <p>{{ job_error }}</p>
+    </div>
+{% endif %}
+
+{% if jobs %}
+
+    <div class="section-title">
+        <div>
+            <h2>Recommended opportunities</h2>
+            <p>Ranked using your profile skills</p>
+        </div>
+
+        <span class="pill">
+            {{ jobs|length }} RESULTS
+        </span>
+    </div>
+
+    <div class="job-list">
+
+        {% for job in jobs %}
+
+        <article class="job-card">
+
+            <div class="job-logo">✳</div>
+
+            <div class="job-details">
+
+                <span class="eyebrow">{{ job.type }}</span>
+
+                <h2>{{ job.title }}</h2>
+
+                <p>
+                    {{ job.company }}
+                    {% if job.location %}
+                        · {{ job.location }}
+                    {% endif %}
+                </p>
+
+                {% if job.experience %}
+                    <p>Experience: {{ job.experience }}</p>
+                {% endif %}
+
+                {% if job.salary %}
+                    <p>Salary: {{ job.salary }}</p>
+                {% endif %}
+
+                {% if job.posted %}
+                    <p>Posted: {{ job.posted }}</p>
+                {% endif %}
+
+                <div class="tag-row">
+                    {% for skill in job.skills %}
+                        <span class="tag {% if skill in job.matched %}success-tag{% endif %}">
+                            {{ skill }}
+                        </span>
+                    {% empty %}
+                        <span class="tag">Skills not specified</span>
+                    {% endfor %}
+                </div>
+
+                {% if job.url and job_source == "live" %}
+                    <p>
+                        <a href="{{ job.url }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="roadmap-link">
+                            APPLY NOW ↗
+                        </a>
+                    </p>
+                {% endif %}
+
+                {% if job_source == "demo" %}
+                    <p class="muted-text">
+                        Sample opportunity · No real application link
+                    </p>
+                {% endif %}
+
+            </div>
+
+            <div class="job-score">
+                <strong>{{ job.score }}%</strong>
+                <small>Skill match</small>
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="notice">
+        <span>ⓘ</span>
+        <p>
+            No job opportunities are currently available.
+            Please check your profile skills and try again.
+        </p>
+    </div>
+
+{% endif %}
+
+{% endblock %}

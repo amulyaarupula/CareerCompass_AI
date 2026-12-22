@@ -1,0 +1,188 @@
+
+{% extends "base.html" %}
+{% block title %}My profile · CareerCompass AI{% endblock %}
+{% block breadcrumb %}My profile{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">YOUR FOUNDATION</div>
+        <h1>Student profile</h1>
+        <p class="subheading">Keep your academic background, interests and skills current.</p>
+    </div>
+</div>
+
+<form method="post" class="form-card" id="profile-form">
+    {% csrf_token %}
+
+    <div class="form-section-head">
+        <div>
+            <h2>Basic information</h2>
+            <p>Tell us a little about your learning journey.</p>
+        </div>
+        <span class="step-badge">01 / PROFILE</span>
+    </div>
+
+    <div class="form-grid">
+
+        <label>
+            Full name
+            <input name="name" value="{{ profile.name }}" required>
+        </label>
+
+        <label>
+            Degree
+            <input name="degree" value="{{ profile.degree }}">
+        </label>
+
+        <label>
+            Branch / specialization
+            <input name="branch" value="{{ profile.branch }}">
+        </label>
+
+        <label>
+            Current year
+            <select name="year">
+                <option {% if profile.year == "1st Year" %}selected{% endif %}>1st Year</option>
+                <option {% if profile.year == "2nd Year" %}selected{% endif %}>2nd Year</option>
+                <option {% if profile.year == "3rd Year" %}selected{% endif %}>3rd Year</option>
+                <option {% if profile.year == "4th Year" %}selected{% endif %}>4th Year</option>
+            </select>
+        </label>
+
+        <div class="full-field">
+            <label for="interest-entry">Career interests</label>
+            <small>Add each interest separately. Press Enter or click Add.</small>
+
+            <div class="tag-editor" data-field="interests">
+                <div class="tag-list" id="interests-tags"></div>
+
+                <div class="tag-entry">
+                    <input id="interest-entry" type="text" placeholder="e.g. Artificial Intelligence">
+                    <button type="button" class="button secondary tag-add">Add</button>
+                </div>
+            </div>
+
+            <input type="hidden" name="interests" id="interests-value" value="{{ profile.interests|escape }}">
+        </div>
+
+        <div class="full-field">
+            <label for="skill-entry">Current skills</label>
+            <small>Add only the skills you actually have. You can remove or update them anytime.</small>
+
+            <div class="tag-editor" data-field="skills">
+                <div class="tag-list" id="skills-tags"></div>
+
+                <div class="tag-entry">
+                    <input id="skill-entry" type="text" placeholder="e.g. Python, SQL, communication">
+                    <button type="button" class="button secondary tag-add">Add skill</button>
+                </div>
+            </div>
+
+            <input type="hidden" name="skills" id="skills-value" value="{{ profile.skills|escape }}">
+        </div>
+
+    </div>
+
+    <div class="form-actions">
+        <span class="muted-text">You can update this information anytime.</span>
+        <button class="button primary" type="submit">
+            Save profile <span>→</span>
+        </button>
+    </div>
+</form>
+
+<script>
+(function () {
+
+    function setupTags(field) {
+
+        const valueInput = document.getElementById(field + '-value');
+        const list = document.getElementById(field + '-tags');
+
+        const entry = document.getElementById(
+            field === 'skills' ? 'skill-entry' : 'interest-entry'
+        );
+
+        const addButton = entry.parentElement.querySelector('.tag-add');
+
+        // FIX: Correctly split only by comma, semicolon, pipe or newline.
+        let values = (valueInput.value || '')
+            .split(/[,;|\n]+/)
+            .map(x => x.trim())
+            .filter(Boolean);
+
+        function sync() {
+            valueInput.value = values.join(', ');
+        }
+
+        function render() {
+
+            list.innerHTML = '';
+
+            values.forEach((value, index) => {
+
+                const chip = document.createElement('span');
+                chip.className = 'skill-chip';
+
+                const label = document.createElement('span');
+                label.textContent = value;
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'chip-remove';
+                remove.setAttribute('aria-label', 'Remove ' + value);
+                remove.textContent = '×';
+
+                remove.addEventListener('click', () => {
+                    values.splice(index, 1);
+                    render();
+                    sync();
+                });
+
+                chip.append(label, remove);
+                list.appendChild(chip);
+            });
+        }
+
+        function add(raw) {
+
+            raw.split(',')
+                .map(x => x.trim())
+                .filter(Boolean)
+                .forEach(item => {
+
+                    if (!values.some(v => v.toLowerCase() === item.toLowerCase())) {
+                        values.push(item);
+                    }
+
+                });
+
+            entry.value = '';
+            render();
+            sync();
+            entry.focus();
+        }
+
+        addButton.addEventListener('click', () => add(entry.value));
+
+        entry.addEventListener('keydown', event => {
+
+            if (event.key === 'Enter' || event.key === ',') {
+                event.preventDefault();
+                add(entry.value);
+            }
+
+        });
+
+        render();
+        sync();
+    }
+
+    setupTags('skills');
+    setupTags('interests');
+
+})();
+</script>
+
+{% endblock %}

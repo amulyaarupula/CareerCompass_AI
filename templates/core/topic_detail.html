@@ -1,0 +1,250 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.topic }} | CareerCompass AI{% endblock %}
+
+{% block content %}
+
+<style>
+.topic-page {
+    padding: 25px;
+}
+
+.roadmap-intro {
+    background: #202b47;
+    color: white;
+    padding: 30px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.roadmap-intro h1 {
+    font-size: 28px;
+    margin: 15px 0;
+}
+
+.roadmap-intro p {
+    color: #e1e5f0;
+    margin: 7px 0;
+}
+
+.step-badge {
+    display: inline-block;
+    background: #6757d9;
+    color: white;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.roadmap-card {
+    background: white;
+    border: 1px solid #e8ebf1;
+    border-radius: 14px;
+    padding: 28px;
+}
+
+.roadmap-card h2 {
+    color: #202b47;
+    font-size: 19px;
+    margin: 25px 0 12px;
+}
+
+.roadmap-card h2:first-child {
+    margin-top: 0;
+}
+
+.roadmap-card p,
+.roadmap-card li {
+    color: #536078;
+    line-height: 1.8;
+}
+
+.roadmap-card li {
+    margin-bottom: 8px;
+}
+
+.code-box {
+    background: #172033;
+    color: #e8edfa;
+    padding: 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+.code-box code {
+    font-family: Consolas, monospace;
+    line-height: 1.6;
+}
+
+.roadmap-link {
+    display: inline-block;
+    margin-top: 25px;
+    background: #6757d9;
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.roadmap-link:hover {
+    background: #5142bd;
+}
+
+.topic-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+.topic-navigation a {
+    color: #6757d9;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.topic-navigation a:hover {
+    text-decoration: underline;
+}
+</style>
+
+<div class="topic-page">
+
+    <section class="roadmap-intro">
+
+        <span class="step-badge">
+            {{ lesson.stage }} LEVEL
+        </span>
+
+        <h1>{{ lesson.topic }}</h1>
+
+        <p>
+            {{ career.title }} Learning Roadmap
+        </p>
+
+        <p>
+            Topic {{ lesson.step_number }}
+            of {{ lesson.total_steps }}
+        </p>
+
+    </section>
+
+    <section class="roadmap-card">
+
+        <!-- INTRODUCTION -->
+        <h2>1. Introduction</h2>
+
+        <p>
+            {{ lesson.introduction }}
+        </p>
+
+
+        <!-- DETAILED EXPLANATION -->
+        <h2>2. Detailed Explanation</h2>
+
+        <p>
+            {{ lesson.explanation }}
+        </p>
+
+
+        <!-- IMPORTANT CONCEPTS -->
+        <h2>3. Important Concepts</h2>
+
+        <ul>
+            {% for concept in lesson.concepts %}
+                <li>{{ concept }}</li>
+            {% empty %}
+                <li>Concept details will be added.</li>
+            {% endfor %}
+        </ul>
+
+
+        <!-- PRACTICAL EXAMPLE -->
+        <h2>4. Practical Example</h2>
+
+        <p>
+            {{ lesson.example }}
+        </p>
+
+
+        <!-- CODE EXAMPLE -->
+        <h2>5. Code Example</h2>
+
+        <pre class="code-box"><code>{{ lesson.code_example }}</code></pre>
+
+
+        <!-- PRACTICE EXERCISE -->
+        <h2>6. Practice Exercise</h2>
+
+        <p>
+            {{ lesson.exercise }}
+        </p>
+
+
+        <!-- MINI PROJECT -->
+        <h2>7. Mini Project</h2>
+
+        <p>
+            {{ lesson.mini_project }}
+        </p>
+
+
+        <!-- FREE LEARNING RESOURCES -->
+        <h2>8. Free Learning Resources</h2>
+
+        <ul>
+            {% for resource in lesson.resources %}
+                <li>
+                    <a href="{{ resource.1 }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        {{ resource.0 }} ↗
+                    </a>
+                </li>
+            {% empty %}
+                <li>No learning resources available.</li>
+            {% endfor %}
+        </ul>
+
+
+        <!-- PREVIOUS AND NEXT TOPICS -->
+        <div class="topic-navigation">
+
+            {% if lesson.previous_index != None %}
+
+                <a href="{% url 'topic_detail' career_slug=lesson.career_slug step_index=lesson.previous_index %}">
+                    ← Previous Topic
+                </a>
+
+            {% endif %}
+
+
+            {% if lesson.next_index != None %}
+
+                <a href="{% url 'topic_detail' career_slug=lesson.career_slug step_index=lesson.next_index %}">
+                    Next Topic →
+                </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- BACK TO ROADMAP -->
+        <a class="roadmap-link"
+           href="{% url 'roadmap' %}?career={{ career.title|urlencode }}">
+
+            ← Back to Roadmap
+
+        </a>
+
+    </section>
+
+</div>
+
+{% endblock %}
